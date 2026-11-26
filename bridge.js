@@ -83,6 +83,7 @@ async function runSupervise() {
   let catalogUpdatedAt = Date.now();
 
   const pauseLimit = 30;
+  const stopRequestFile = stateFile('stop-request');
 
   const defaultRoot = path.join(os.homedir(), '.config', 'magpie-cursor-bridge');
   const allowPluginsJson =
@@ -346,6 +347,15 @@ async function runSupervise() {
     publishStatus('starting', { reason: '正在启动后台桥接' }, { force: true });
 
     while (!ending) {
+      if (fs.existsSync(stopRequestFile)) {
+        try {
+          fs.rmSync(stopRequestFile, { force: true });
+        } catch {
+          // Ignore races with the service cleaning it up.
+        }
+        ending = true;
+        break;
+      }
       ensureWatch();
       try {
         const raw = fs.existsSync(stateFile('connection.json'))

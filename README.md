@@ -20,6 +20,21 @@
 
 ---
 
+## 与上游的关系
+
+上游 [Hill-1024/Magpie-cursor-agent](https://github.com/Hill-1024/Magpie-cursor-agent) 是这个项目的基础。协议转换、模型目录、分角色模型、CA 与 TLS 拦截等核心实现都来自上游；这个仓库只按个人使用习惯做了一轮裁剪，核心功劳属于上游作者。
+
+| 方面 | 上游 | 本仓库 |
+| :--- | :--- | :--- |
+| 安装方式 | 独立安装脚本（`setup.command` / `setup.cmd`）+ Magpie 插件 | 只支持 Magpie 插件安装，不复制发行版、不注册 LaunchAgent |
+| 卸载 | 运行 `setup.command uninstall` | 插件侧栏「彻底卸载」，可移除 CA、配置和插件本身 |
+| 协议范围 | 同时支持 `AgentService/RunSSE` 与 `RunInference` | 只保留 `RunInference` / `RunInferenceSSE`，不再兼容旧 `RunSSE` |
+| 代码范围 | 含本地 AgentSession、工具调用、MCP/Exec schema 与独立管理面板 | 删除这些旧链路，约少 4200 行；只做请求层桥接 |
+| 工程 | 单元测试与完整性清单 | 额外加入 CI、`integrity --check`、Bun 兼容回退与更明确的 zstd 错误 |
+| 界面 | Agents 行 + 角色侧栏 + 独立面板 | Agents 行 + 角色侧栏，移除独立面板 |
+
+这些差异里有些是取舍，不是单纯的“更好”：移除旧 `RunSSE` 会放弃旧版 Cursor 兼容，去掉独立安装器会改变部署方式。它们更适合本仓库自己的使用场景，不一定适合上游，所以没有直接向上游提 PR，而是独立维护，避免给上游增加维护负担。上游如需要，可以自行取用其中任何改动。
+
 ## 这个项目做什么
 
 Cursor 的 Agent 请求最终会发往 `*.cursor.sh`。本插件在本地终止这些 TLS 连接，把模型推理请求转换成 Magpie 网关的 OpenAI 兼容请求，再把响应按 Cursor 的协议写回去。
@@ -103,21 +118,6 @@ Agents 行只保留主开关、默认模型、推理强度和加速等级。更�
 - 只实现新版 `RunInference` / `RunInferenceSSE`，不再兼容旧的 `AgentService/RunSSE`。
 - 不支持的 Cursor 版本或非模型类 RPC 会按原样转发到上游，不会被本地伪造。
 - 仅支持 macOS（arm64 / x64）和 Windows（x64 / arm64）。
-
-## 与上游的差异
-
-上游 [Hill-1024/Magpie-cursor-agent](https://github.com/Hill-1024/Magpie-cursor-agent) 是这个项目的基础。协议转换、模型目录、分角色模型、CA 与 TLS 拦截等核心实现都来自上游；这个仓库只按个人使用习惯做了一轮裁剪，核心功劳属于上游作者。
-
-| 方面 | 上游 | 本仓库 |
-| :--- | :--- | :--- |
-| 安装方式 | 独立安装脚本（`setup.command` / `setup.cmd`）+ Magpie 插件 | 只支持 Magpie 插件安装，不复制发行版、不注册 LaunchAgent |
-| 卸载 | 运行 `setup.command uninstall` | 插件侧栏「彻底卸载」，可移除 CA、配置和插件本身 |
-| 协议范围 | 同时支持 `AgentService/RunSSE` 与 `RunInference` | 只保留 `RunInference` / `RunInferenceSSE`，不再兼容旧 `RunSSE` |
-| 代码范围 | 含本地 AgentSession、工具调用、MCP/Exec schema 与独立管理面板 | 删除这些旧链路，约少 4200 行；只做请求层桥接 |
-| 工程 | 单元测试与完整性清单 | 额外加入 CI、`integrity --check`、Bun 兼容回退与更明确的 zstd 错误 |
-| 界面 | Agents 行 + 角色侧栏 + 独立面板 | Agents 行 + 角色侧栏，移除独立面板 |
-
-这些差异里有些是取舍，不是单纯的“更好”：移除旧 `RunSSE` 会放弃旧版 Cursor 兼容，去掉独立安装器会改变部署方式。它们更适合本仓库自己的使用场景，不一定适合上游，所以没有直接向上游提 PR，而是独立维护，避免给上游增加维护负担。上游如需要，可以自行取用其中任何改动。
 
 ## 停用与卸载
 

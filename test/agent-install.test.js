@@ -64,7 +64,7 @@ test('verifyPackage validates source file SHA-256 digests and detects tampering'
   assert.throws(() => verifyPackage(tempCopy), /文件校验失败/);
 });
 
-test('bridge.js supervise starts engine, updates Cursor settings, and restores cleanly on SIGTERM', async testCtx => {
+test('bridge.js supervise starts engine, updates Cursor settings, and restores cleanly on shutdown', async testCtx => {
   const tempRoot = makeTemp(testCtx);
   const settingsFile = path.join(tempRoot, 'settings.json');
   const originalSettings = '{\n  // user comment\n  "editor.fontSize": 17\n}\n';
@@ -146,7 +146,12 @@ test('bridge.js supervise starts engine, updates Cursor settings, and restores c
   assert.equal(updatedRoles?.bugbot, 'group/bugbot-live');
   assert.equal(updatedRoles?.subagent, 'group/sub-live');
 
-  bridgeProcess.kill('SIGTERM');
+  if (process.platform === 'win32') {
+    // Windows cannot deliver POSIX signals to a child; use the same stop-request path as the service.
+    fs.writeFileSync(path.join(tempRoot, 'stop-request'), String(Date.now()));
+  } else {
+    bridgeProcess.kill('SIGTERM');
+  }
   await new Promise(resolve => bridgeProcess.once('exit', resolve));
   assert.equal(fs.readFileSync(settingsFile, 'utf8'), originalSettings);
   const stoppedStatus = JSON.parse(fs.readFileSync(path.join(tempRoot, 'status.json'), 'utf8'));
