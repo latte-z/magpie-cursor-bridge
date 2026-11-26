@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor 角色模型</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script src="_magpie/bridge.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="cb-boot-body">
+  <main class="cb-boot">
+    <div class="cb-boot-head">
+      <span class="cb-dot is-connecting" aria-hidden="true"></span>
+      <h1 class="cb-boot-title" id="boot-title">Cursor 角色模型</h1>
+    </div>
+    <p class="cb-boot-status" id="boot-status">正在连接本地配置服务…</p>
+    <div class="cb-boot-fallback" id="boot-fallback" hidden>
+      <p class="cb-boot-hint" id="boot-hint"></p>
+      <div class="cb-boot-url-row">
+        <input class="cb-boot-url" id="boot-url" type="text" readonly>
+        <button class="cb-btn-sm" id="boot-retry" type="button">重试</button>
+      </div>
+    </div>
+  </main>
+  <script src="page.js"></script>
+</body>
+</html>
